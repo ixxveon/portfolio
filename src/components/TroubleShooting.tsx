@@ -9,14 +9,15 @@ interface TroubleImages {
   afterNote?: string;
 }
 
-const TROUBLE_IMAGES: Record<number, TroubleImages> = {
-  0: {
+// 카드 순서가 바뀌어도 이미지가 따라가도록 제목으로 연결
+const TROUBLE_IMAGES: Record<string, TroubleImages> = {
+  "재연결 후 면접 상태가 화면에 표시되지 않는 문제": {
     before: "/trouble-stomp-before.png",
     after: "/trouble-stomp-after.png",
     beforeNote: "SUBSCRIBE 처리(preSend) 중에 바로 스냅샷을 보내던 코드",
     afterNote: "구독 등록이 끝난 뒤 실행되는 SessionSubscribeEvent 리스너로 이동",
   },
-  1: { before: "/trouble-diff.png", after: "/trouble-ci-success.png" },
+  "FastAPI CI 게이트 반복 실패": { before: "/trouble-diff.png", after: "/trouble-ci-success.png" },
 };
 
 export default function TroubleShooting(): React.JSX.Element {
@@ -40,7 +41,7 @@ export default function TroubleShooting(): React.JSX.Element {
       </motion.div>
 
       <div className="flex flex-col gap-20">
-        {troubles.map((item, i) => (
+        {troubles.map((item) => (
           <motion.div
             key={item.title}
             initial={{ opacity: 0, y: 30 }}
@@ -68,14 +69,14 @@ export default function TroubleShooting(): React.JSX.Element {
               </div>
 
               {/* Before & After 이미지 */}
-              {TROUBLE_IMAGES[i] && (
+              {TROUBLE_IMAGES[item.title] && (
                 <div className="flex-1 flex flex-col gap-4">
                   <ImageSlot
-                    src={TROUBLE_IMAGES[i].before}
+                    src={TROUBLE_IMAGES[item.title].before}
                     badge="Before"
                     badgeColor="bg-red-500"
-                    annotation={TROUBLE_IMAGES[i].beforeNote ?? "문제 발생 당시 에러 로그 / 콘솔 화면"}
-                    onClick={() => setLightbox(TROUBLE_IMAGES[i].before)}
+                    annotation={TROUBLE_IMAGES[item.title].beforeNote ?? "문제 발생 당시 에러 로그 / 콘솔 화면"}
+                    onClick={() => setLightbox(TROUBLE_IMAGES[item.title].before)}
                   />
                   <div className="flex items-center gap-2 text-gray-300">
                     <div className="flex-1 h-px bg-gray-200" />
@@ -83,11 +84,11 @@ export default function TroubleShooting(): React.JSX.Element {
                     <div className="flex-1 h-px bg-gray-200" />
                   </div>
                   <ImageSlot
-                    src={TROUBLE_IMAGES[i].after}
+                    src={TROUBLE_IMAGES[item.title].after}
                     badge="After"
                     badgeColor="bg-emerald-500"
-                    annotation={TROUBLE_IMAGES[i].afterNote ?? "수정된 코드 diff — 빨강(삭제) / 초록(추가)"}
-                    onClick={() => setLightbox(TROUBLE_IMAGES[i].after)}
+                    annotation={TROUBLE_IMAGES[item.title].afterNote ?? "수정된 코드 diff — 빨강(삭제) / 초록(추가)"}
+                    onClick={() => setLightbox(TROUBLE_IMAGES[item.title].after)}
                   />
                   {item.commits && (
                     <div className="flex flex-col gap-1.5 pt-1">

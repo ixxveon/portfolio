@@ -57,6 +57,7 @@ export const skills: SkillItem[] = [
       { name: "MySQL", project: "MapInGo" },
       { name: "Redis", project: "MapInGo · CareerWave · WinningPick" },
       { name: "AWS S3", project: "CareerWave" },
+      { name: "AWS EC2", project: "WinningPick" },
     ],
   },
   {
@@ -70,8 +71,8 @@ export const skills: SkillItem[] = [
   {
     category: "Frontend",
     items: [
-      { name: "React", project: "MapInGo · CareerWave" },
-      { name: "TypeScript", project: "MapInGo · CareerWave" },
+      { name: "React", project: "MapInGo · CareerWave · WinningPick" },
+      { name: "TypeScript", project: "MapInGo · CareerWave · WinningPick" },
       { name: "TanStack Query", project: "CareerWave" },
       { name: "Tailwind CSS", project: "MapInGo · CareerWave" },
     ],
@@ -79,8 +80,11 @@ export const skills: SkillItem[] = [
   {
     category: "Tools",
     items: [
-      { name: "Git / GitHub", project: "MapInGo · CareerWave" },
-      { name: "Swagger", project: "MapInGo · CareerWave" },
+      { name: "Git / GitHub", project: "MapInGo · CareerWave · WinningPick" },
+      { name: "GitHub Actions", project: "CareerWave · WinningPick" },
+      { name: "Docker · nginx", project: "WinningPick" },
+      { name: "JMeter", project: "CareerWave" },
+      { name: "Swagger", project: "MapInGo · CareerWave · WinningPick" },
       { name: "Postman", project: "MapInGo · CareerWave" },
     ],
   },
@@ -96,6 +100,7 @@ export const projects: Project[] = [
     role: "풀스택 개발 / 면접 도메인 리드 (백엔드 중심, 프론트·FastAPI 포함)",
     techStack: ["Java 21", "Spring Boot", "FastAPI", "WebSocket", "STOMP", "PostgreSQL", "Redis", "AWS S3", "React", "TypeScript"],
     highlights: [
+      "채용 공고 목록 API의 10만 건 기준 응답 지연을 JMeter로 측정하고, Redis 캐싱(직접 담당)과 인덱스(팀원)의 효과를 분리 검증해 평균 18.7s → 1.4s (92.7%↓), TPS 4.9 → 69.5/s 개선",
       "음성 면접 파이프라인 구현 — 사용자 음성을 Whisper STT로 변환하고, LLM이 생성한 꼬리 질문을 OpenAI TTS로 재생",
       "Spring ↔ FastAPI ↔ 클라이언트 3계층 실시간 구조 — AI 응답은 FastAPI WebSocket으로 스트리밍, 면접 세션 이벤트는 Spring STOMP로 전달",
       "WebSocket 인증을 쿼리 파라미터에서 STOMP CONNECT 헤더로 옮기고 HTTP와 같은 JWT 검증 정책으로 통일",
@@ -124,12 +129,15 @@ export const projects: Project[] = [
   },
   {
     title: "WinningPick",
-    period: "2026.08 – 진행 중",
+    period: "2026.08 – 2026.11 (AWS 배포)",
     team: "3인 팀 프로젝트",
-    description: "야구 팬을 위한 직관 기록 · 커뮤니티 서비스",
-    role: "회원 · 인증 · 커뮤니티 도메인 풀스택 + 초기 개발 환경 세팅",
-    techStack: ["Java", "Spring Boot", "Spring Security", "PostgreSQL", "Redis", "React", "TypeScript", "GitHub Actions"],
+    description: "야구 팬을 위한 직관 기록 · 커뮤니티 서비스 (경기별 게시판, AI 승부 예측)",
+    role: "회원 · 인증 · 커뮤니티 도메인 풀스택 + 개발 환경 세팅 · AWS 배포",
+    techStack: ["Java 21", "Spring Boot", "Spring Security", "JPA", "PostgreSQL", "Redis", "React", "TypeScript", "GitHub Actions", "Docker", "nginx", "AWS EC2"],
     highlights: [
+      "AWS EC2에 Docker Compose와 nginx로 프론트 · Spring · FastAPI · PostgreSQL · Redis를 구성해 배포하고, 환경변수로 비밀값 분리",
+      "AI 분석이 대체 응답만 반환하던 장애를 단계별 재현으로 추적해 출력 토큰 한도 소진과 코드 블록 파싱 실패를 원인으로 특정, 계산을 코드로 분리한 뒤 배포 서버에서 검증",
+      "게시글 · 댓글 목록에서 생성 시각이 같은 데이터가 페이지 사이에서 중복 · 누락되는 문제를 id 보조 정렬키로 해결",
       "구글 · 카카오 · 네이버 소셜 로그인 및 자동 가입, 로그인 성공 시 JWT 발급",
       "구글은 OIDC 방식이라 OAuth2UserService가 호출되지 않던 문제를 찾아 OidcUserService로 전환",
       "회원 탈퇴 시 작성글 · 댓글은 유지하고 작성자만 '탈퇴한 회원'으로 표시, 재가입이 막히지 않도록 이메일 · 닉네임 익명화",
@@ -141,6 +149,30 @@ export const projects: Project[] = [
 ];
 
 export const troubles: TroubleItem[] = [
+  {
+    project: "CareerWave",
+    title: "10만 건 채용 공고 목록 API 응답 18.7초 → 1.4초",
+    situation:
+      "채용 공고 데이터가 10만 건일 때 목록 API가 JMeter 100스레드 기준 평균 18.7초(TPS 4.9)로, 목록 화면을 쓰기 어려운 수준",
+    cause:
+      "같은 목록 요청도 매번 DB에서 다시 조회하고, 조회 조건에 맞는 인덱스가 없어 데이터가 늘수록 응답이 느려지는 구조. 개선책을 한꺼번에 넣으면 무엇이 효과였는지 알 수 없다고 판단",
+    action:
+      "Redis 캐싱(직접 담당)과 인덱스(팀원)를 각각 따로 적용해 같은 조건으로 JMeter 측정을 반복하며 효과를 분리 검증한 뒤, 두 방법을 합쳐 최종 적용",
+    result:
+      "평균 18.7s → 1.4s (92.7%↓), TPS 4.9 → 69.5/s. 성능 개선은 체감이 아니라 변경 전후 수치로 증명해야 한다는 기준을 갖게 됨",
+  },
+  {
+    project: "WinningPick",
+    title: "배포 후 AI 분석이 대체 문구만 반환하던 문제",
+    situation:
+      "AWS 배포 후 AI 승부 예측 분석이 모든 경기에서 '일시적으로 지연되고 있다'는 대체 문구만 반환. 오류가 대체 응답으로 감춰져 어디서 실패하는지부터 알 수 없음",
+    cause:
+      "API 키와 짧은 요청 성공 여부로 연결 문제를 먼저 제외하고, 실제 분석 요청의 종료 사유와 블록 종류를 출력해 확인. 모델이 답을 쓰기 전에 추론에 출력 한도를 모두 써 답이 비고, 응답이 코드 블록으로 감싸져 JSON 파싱도 실패",
+    action:
+      "한도만 늘리면 한 번 분석에 3,972토큰을 쓰는 비용 · 속도 문제가 남아, 정확해야 하는 계산은 파이썬 코드로 옮기고 모델은 결과를 설명하는 역할만 맡기는 방향을 팀원과 결정",
+    result:
+      "배포 서버에서 여러 경기의 실제 분석이 정상 출력되는 것을 검증. AI 결과를 그대로 믿지 않고 직접 재현해 근거를 확인한 뒤 판단하는 습관을 갖게 됨",
+  },
   {
     project: "CareerWave",
     title: "재연결 후 면접 상태가 화면에 표시되지 않는 문제",

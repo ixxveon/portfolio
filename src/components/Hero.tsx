@@ -8,6 +8,7 @@ const VALUES = [
 ];
 
 const FOCUS = [
+  "측정 기반 성능 개선",
   "실시간 스트리밍 설계",
   "도메인 경계 설계",
   "ErrorCode 아키텍처",
@@ -16,7 +17,7 @@ const FOCUS = [
 ];
 
 const LEARNING = [
-  "AWS 배포 · 모니터링",
+  "서비스 모니터링 · 장애 대응",
   "JPA 성능 최적화 (N+1, 인덱스)",
 ];
 
